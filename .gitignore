@@ -1,0 +1,38 @@
+# Local environment and credentials
+.env
+.env.*
+*.env
+.npmrc
+.pypirc
+.netrc
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+secrets.toml
+.mcp.json
+mcp.json
+mcp_config.json
+claude_desktop_config.json
+
+# Installed dependencies and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.npm/
+coverage/
+.cache/
+*.log
+
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
