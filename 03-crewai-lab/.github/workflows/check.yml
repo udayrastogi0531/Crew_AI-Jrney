@@ -1,0 +1,46 @@
+name: Placement lab checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: runner.os == 'Windows'
+        run: python -m pip install -r requirements-dev.txt -c windows-py312.txt
+      - if: runner.os == 'Linux'
+        run: python -m pip install -r requirements-dev.txt -c linux-py312.txt
+      - run: python -m pytest -q
+      - run: python -m lessons.l05_evaluate
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Check API and approval
+        run: |
+          python - <<'PY'
+          from urllib.request import Request, urlopen
+          import json
+          def post(path, body):
+              request = Request("http://127.0.0.1:8000" + path,
+                                data=json.dumps(body).encode(),
+                                headers={"Content-Type":"application/json"})
+              with urlopen(request, timeout=90) as response:
+                  return json.load(response)
+          run = post("/runs", {"question":"Stipend aur location?"})
+          assert run["status"] == "pending" and run["final"] is None
+          answer = post("/runs/" + run["id"] + "/review", {"action":"approve"})
+          assert "Bhopal" in answer["final"] and "20,000" in answer["final"]
+          PY
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
