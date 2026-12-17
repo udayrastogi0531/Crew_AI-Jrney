@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Desk · CrewAI Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#192f2c;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1050px;padding:24px;margin:0 auto}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd7ce;padding-bottom:18px;margin-bottom:36px}header b{letter-spacing:.12em;font-size:13px}
+header a{margin-left:auto}a{color:#126455}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.05em;margin:0}
+p{margin:10px 0 20px;color:#4c615f}h2{font-size:19px;margin:0 0 14px}label,summary,small{font-size:13px;font-weight:600}
+section{padding:24px;border-radius:16px;background:white;border:1px solid #dbe2db}
+.grid{display:grid;gap:18px;grid-template-columns:1.4fr 1fr;margin-top:18px}input,textarea,button{font:inherit;border-radius:9px;padding:10px 14px}
+input,textarea{background:#fafbf9;min-width:0;border:1px solid #b6c8bf;flex:1;color:inherit}textarea{width:100%;resize:vertical}
+button{cursor:pointer;font-weight:600;color:white;background:#125847;border:1px solid transparent}
+button:hover{filter:brightness(.91)}button:disabled{opacity:.5;cursor:wait}.light{background:#eff4ef;color:#244e46;font-size:14px}
+#reject{background:#fff1eb;color:#943529}#mode,#status{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.06em;color:#125847;background:#d9f4e1;border-radius:16px;padding:4px 11px}
+#status{margin-left:auto}#answer{white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0}#trace{padding-left:22px}
+li{border-bottom:1px solid #e4e9e5;padding:10px 0}li small{float:right;font-weight:400}li span{display:block;color:#4c615f;font-size:14px}
+#msg{color:#a13314;font-size:14px}details{margin-top:18px}summary{cursor:pointer}details input{margin-top:8px;width:100%}
+#id{font:13px monospace;overflow-wrap:anywhere}#actions button{margin-top:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:15px}section{padding:17px}header{margin-bottom:22px}}
+</style>
+<main>
+<header><b>CREWAI &nbsp; / &nbsp; PLACEMENT LAB</b><span id="mode">Connecting</span><a href="/docs">API docs</a></header>
+<h1>Placement Desk</h1>
+<p>Ask about the fictional Orbit Lab internship. Check the sources before you approve.</p>
+<section>
+<form id="ask">
+<label for="q">Your question</label>
+<textarea required id="q" rows="2" minlength="3" maxlength="350">Stipend aur location kya hai?</textarea>
+<div class="row"><button id="run">Run flow</button>
+<button class="light" type="button">Eligibility?</button><button class="light" type="button">Paisa kitna milega?</button>
+<button class="light" type="button">Dress code?</button></div>
+</form>
+<div id="msg" role="status"></div>
+<details><summary>Resume a run or set a local access token</summary>
+<input id="token" type="password" placeholder="LAB_TOKEN if configured (never enter your Groq key)" autocomplete="off">
+<div class="row"><input id="restore" aria-label="Run ID" placeholder="Paste run ID"><button class="light" id="load">Load run</button></div></details>
+</section>
+<div class="grid">
+<section><div class="row"><h2 id="heading">Reviewer workspace</h2><span id="status">Ready</span></div>
+<div id="answer" aria-live="polite">Run the flow to inspect a cited draft here.</div>
+<div id="actions" hidden><label for="note">Reviewer note · required for rejection</label><textarea id="note" maxlength="250" rows="2"></textarea>
+<button id="approve">Approve</button> <button id="reject">Reject</button></div>
+<p id="feedback"></p><div id="id"></div></section>
+<section><h2>Execution trace</h2><ol id="trace"></ol><small id="hint">Follow each retrieval, decision and check.</small></section>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+let current;
+for(const btn of document.querySelectorAll('#ask .light')) btn.onclick=()=>{$('q').value=btn.textContent;$('q').focus()};
+async function api(path,body){
+  const headers={'X-Lab-Token':$('token').value};
+  const options={headers};
+  if(body){headers['Content-Type']='application/json';options.method='POST';options.body=JSON.stringify(body)}
+  const resp=await fetch(path,options);
+  const result=await resp.json();
+  if(!resp.ok)throw Error(Array.isArray(result.detail)?result.detail[0].msg:result.detail);
+  return result;
+}
+function show(r){
+  current=r.id;
+  $('q').value=r.question;$('restore').value=r.id;$('id').textContent='Run '+r.id;
+  $('status').textContent=r.status.replace('_',' ');$('feedback').textContent=r.note;
+  $('heading').textContent=({pending:'Review draft',approved:'Final answer',rejected:'Rejected draft',needs_info:'More evidence needed'})[r.status];
+  $('actions').hidden=r.status!=='pending';$('note').value='';
+  // textContent keeps model output and reviewer notes as plain text.
+  $('answer').textContent=r.final||r.draft||'No supported answer.';
+  $('trace').replaceChildren();
+  for(const event of r.events){
+    const li=document.createElement('li'), sub=document.createElement('span'), time=document.createElement('small');
+    li.textContent=event.step;sub.textContent=event.detail;time.textContent=event.ms+' ms';
+    li.append(time,sub);$('trace').append(li)
+  }
+  $('hint').textContent='Run mode · '+r.mode+' / Step times exclude human wait.';
+}
+async function request(path,body){
+  $('msg').textContent='Working…';
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{show(await api(path,body));$('msg').textContent=''}
+  catch(e){$('msg').textContent=e.message}
+  finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+$('ask').onsubmit=e=>{e.preventDefault();$('actions').hidden=true;request('/runs',{question:$('q').value})};
+$('load').onclick=()=>request('/runs/'+encodeURIComponent($('restore').value.trim()));
+for(const action of ['approve','reject'])$(action).onclick=()=>request('/runs/'+current+'/review',{action,note:$('note').value});
+api('/health').then(r=>$('mode').textContent=r.mode==='offline'?'Offline · scripted':'Groq · live').catch(()=>$('mode').textContent='Unavailable');
+</script>
+</html>
