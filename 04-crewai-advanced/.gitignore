@@ -1,0 +1,9 @@
+.venv/
+.env
+data/
+*.pkl
+*.db*
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
