@@ -1,0 +1,10 @@
+[
+  {"org":"orbit","topic":"stipend","text":"Orbit pays INR 20,000 per month."},
+  {"org":"orbit","topic":"location","text":"Orbit is hybrid in Bhopal, with two office days each week."},
+  {"org":"orbit","topic":"skills","text":"Orbit asks for Python, FastAPI and retrieval evaluation."},
+  {"org":"orbit","topic":"duration","text":"Orbit lasts six months."},
+  {"org":"pine","topic":"stipend","text":"Pine pays INR 18,000 per month."},
+  {"org":"pine","topic":"location","text":"Pine offers remote work in India."},
+  {"org":"pine","topic":"skills","text":"Pine asks for JavaScript, React and SQL."},
+  {"org":"pine","topic":"duration","text":"Pine lasts four months."}
+]
