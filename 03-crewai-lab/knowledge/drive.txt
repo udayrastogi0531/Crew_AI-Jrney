@@ -1,0 +1,4 @@
+eligibility | eligibility eligible batch graduation branch cgpa grades backlog criteria | The fictional Orbit Lab drive accepts 2027 CSE and IT graduates with at least 7.0 CGPA and no active backlogs.
+deadline | deadline last date registration apply form closes | Registration closes on 15 March 2027 at 5 PM IST through the demo campus portal.
+documents | documents bring carry proof id resume cv marksheet | Bring a college ID, one resume and the latest marksheet to the interview.
+rounds | rounds assessment test process stages interview selection | The selection process has three rounds, a Python quiz, a project interview and an HR discussion.

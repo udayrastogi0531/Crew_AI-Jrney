@@ -1,0 +1,4 @@
+stipend | stipend pay monthly salary compensation money | The fictional internship pays INR 20,000 per month. There is no promised full-time offer.
+location | location city remote hybrid office onsite work | The role is hybrid in Bhopal with two office days per week.
+duration | duration months start joining length | The internship lasts six months and starts on 1 July 2027.
+skills | skills stack technology preparation prepare topics | Prepare Python, REST APIs, retrieval evaluation and one project walkthrough.
