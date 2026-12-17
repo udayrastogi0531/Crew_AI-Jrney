@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!linux.txt
+!labs/
+!labs/*.py
+!knowledge/
+!knowledge/*.json
+**/__pycache__/
