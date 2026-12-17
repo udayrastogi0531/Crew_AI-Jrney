@@ -1,0 +1,28 @@
+groups:
+  - name: placement
+    rules:
+      - alert: CrewAPIUnavailable
+        expr: up{job="crewai"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API unreachable for one minute. Verify the API container and /health."
+      - alert: CrewErrors
+        expr: |
+          (sum(rate(desk_requests_total{outcome="error"}[5m])) / sum(rate(desk_requests_total[5m])) > 0.05)
+          and (sum(increase(desk_requests_total[5m])) >= 10)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% failed. Compare request IDs with application logs."
+      - alert: CrewSlow
+        expr: |
+          (histogram_quantile(0.95, sum by (le) (rate(desk_latency_seconds_bucket[5m]))) > 2)
+          and (sum(increase(desk_latency_seconds_count[5m])) >= 10)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 exceeded two seconds. Inspect query steps and load."
