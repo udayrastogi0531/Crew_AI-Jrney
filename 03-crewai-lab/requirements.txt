@@ -1,0 +1,7 @@
+# Use Python 3.12. Direct dependencies for the app and the labs.
+crewai==1.15.52
+fastapi==0.141.1
+uvicorn==0.56.0
+pydantic==2.12.5
+python-dotenv==1.2.4
+httpx[socks]==0.28.1
