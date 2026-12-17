@@ -1,0 +1,11 @@
+# Python 3.12 x64
+crewai==1.15.52
+mcp==1.30.0
+qdrant-client==1.14.3
+lancedb==0.42.1
+prometheus-client==0.26.0
+fastapi==0.141.1
+uvicorn==0.56.0
+pydantic==2.12.5
+python-dotenv==1.2.4
+httpx[socks]==0.28.1
