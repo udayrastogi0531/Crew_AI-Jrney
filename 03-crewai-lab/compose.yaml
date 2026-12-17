@@ -1,0 +1,14 @@
+services:
+  desk:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - reviews:/lab/data
+    environment:
+      LAB_MODE: ${LAB_MODE:-offline}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      LAB_TOKEN: ${LAB_TOKEN:-}
+volumes:
+  reviews:
