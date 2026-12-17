@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!linux-py312.txt
+!app/
+!app/*.py
+!app/index.html
+!knowledge/
+!knowledge/*.txt
