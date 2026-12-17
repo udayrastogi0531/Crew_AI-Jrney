@@ -1,0 +1,42 @@
+name: CrewAI Advanced checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: runner.os == 'Windows'
+        run: python -m pip install -r requirements-dev.txt -c windows.txt
+      - if: runner.os == 'Linux'
+        run: python -m pip install -r requirements-dev.txt -c linux.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose run --no-deps --rm --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+      - run: docker compose up --wait --build -d --wait-timeout 180
+      - name: Verify API, dashboard and metrics
+        run: |
+          curl -fsS -H 'Content-Type: application/json' -d '{"question":"Orbit stipend?"}' http://localhost:8011/ask | grep -q '20,000'
+          curl -fsS http://localhost:8011/metrics | grep 'desk_requests_total'
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 3 http://localhost:3000/api/dashboards/uid/campusdesk > /tmp/dashboard.json
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://localhost:9090/-/ready
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
